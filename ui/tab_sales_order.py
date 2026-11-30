@@ -172,9 +172,9 @@ def render_tab_sales_order() -> None:
         st.markdown('<div class="section-card"><div class="section-title">🏢 Party Details</div>', unsafe_allow_html=True)
         c1, c2 = st.columns(2)
         with c1:
-            party_name = st.text_input("Party Name *", placeholder="e.g. SHASHI ENTERPRISES", key="so_pname")
+            party_name = st.text_input("Party Name *", placeholder="e.g. SWASTIK ENTERPRISES", key="so_pname")
         with c2:
-            party_city = st.text_input("City *", value="Varanasi, Uttar Pradesh", placeholder="e.g. VARANASI", key="so_pcity")
+            party_city = st.text_input("City *", value="VARANASI, UTTAR PRADESH", placeholder="e.g. VARANASI", key="so_pcity")
         st.markdown("</div>", unsafe_allow_html=True)
 
         # ── Order Details ─────────────────────────────────────────────────────
