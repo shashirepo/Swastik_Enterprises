@@ -189,6 +189,7 @@ def render_tab_sales_order() -> None:
             st.write(""); st.write("")
             if st.button("↻ New", use_container_width=True, key="so_new_btn", help="Generate new order number"):
                 st.session_state.order_no = gen_order_no()
+                st.session_state.pop("so_orderno", None)
                 st.rerun()
         st.markdown("</div>", unsafe_allow_html=True)
 

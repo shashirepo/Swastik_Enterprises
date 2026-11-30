@@ -194,6 +194,7 @@ def render_tab_tax_invoice() -> None:
             st.write(""); st.write("")
             if st.button("↻ New", use_container_width=True, key="inv_new_btn", help="Generate new invoice number"):
                 st.session_state.inv_no = gen_invoice_no()
+                st.session_state.pop("inv_no_input", None)
                 st.rerun()
         st.markdown("</div>", unsafe_allow_html=True)
 
