@@ -3,6 +3,7 @@ pdf/sales_order_pdf.py — Builds the Sales Order / Quotation PDF
 """
 
 import io
+from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
@@ -29,6 +30,7 @@ def build_pdf(
     items: list[dict],
     qr_bytes: bytes | None = None,
     sig_bytes: bytes | None = None,
+    quotation_for: str = "",
 ) -> bytes:
     """Generates a Sales Order / Quotation PDF."""
 
@@ -95,8 +97,24 @@ def build_pdf(
         ("TOPPADDING",   (0, 0), (-1, -1), 3),
         ("BOTTOMPADDING",(0, 0), (-1, -1), 3),
     ]))
+    story += [pt, Spacer(1, 2 * mm)]
+
+    if quotation_for.strip():
+        qt = Table(
+            [[Paragraph(f"<b>Quotation for:</b> {escape(quotation_for.strip())}", lft_s)]],
+            colWidths=[W],
+        )
+        qt.setStyle(TableStyle([
+            ("BOX",           (0, 0), (-1, -1), .5, colors.black),
+            ("VALIGN",        (0, 0), (-1, -1), "MIDDLE"),
+            ("LEFTPADDING",   (0, 0), (-1, -1), 4),
+            ("RIGHTPADDING",  (0, 0), (-1, -1), 4),
+            ("TOPPADDING",    (0, 0), (-1, -1), 3),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+        ]))
+        story += [qt, Spacer(1, 2 * mm)]
+
     story += [
-        pt, Spacer(1, 2 * mm),
         Paragraph("We are pleased to receive the order for the following items :", lft_s),
         Spacer(1, 1 * mm),
     ]

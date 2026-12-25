@@ -20,6 +20,7 @@ def _build_summary_card(
     order_no, order_date_str, party_name, party_city,
     valid_items, errors,
     pdf_bytes=None,
+    quotation_for="",
 ) -> None:
     """Render the full right-panel summary card."""
 
@@ -88,6 +89,13 @@ def _build_summary_card(
     # ── Document preview ──────────────────────────────────────────────────────
     if order_no and party_name and party_city:
         gst_groups_str = ", ".join(f"{r:.0f}%" for r in sorted(all_grps.keys())) if all_grps else "—"
+        quotation_row = ""
+        if quotation_for.strip():
+            quotation_row = f"""
+    <div class="preview-row">
+      <span class="preview-lbl">Quotation For</span>
+      <span class="preview-val">{quotation_for.strip()}</span>
+    </div>"""
         hero_html += f"""
   <div class="preview-block">
     <div class="preview-block-hdr">Document Preview</div>
@@ -106,7 +114,7 @@ def _build_summary_card(
     <div class="preview-row">
       <span class="preview-lbl">City</span>
       <span class="preview-val">{party_city}</span>
-    </div>
+    </div>{quotation_row}
     <div class="preview-row">
       <span class="preview-lbl">Line Items</span>
       <span class="preview-val">{len(valid_items)} item(s)</span>
@@ -191,6 +199,11 @@ def render_tab_sales_order() -> None:
                 st.session_state.order_no = gen_order_no()
                 st.session_state.pop("so_orderno", None)
                 st.rerun()
+        quotation_for = st.text_input(
+            "Quotation For",
+            placeholder="e.g. 5kW On-Grid Solar System",
+            key="so_quotation_for",
+        )
         st.markdown("</div>", unsafe_allow_html=True)
 
         # ── Line Items ────────────────────────────────────────────────────────
@@ -331,6 +344,7 @@ def render_tab_sales_order() -> None:
                 order_no.strip(), order_date_str, valid_items,
                 qr_bytes=st.session_state.qr_bytes,
                 sig_bytes=st.session_state.sig_bytes,
+                quotation_for=quotation_for.strip(),
             )
 
         _build_summary_card(
@@ -347,4 +361,5 @@ def render_tab_sales_order() -> None:
             valid_items=valid_items,
             errors=errs,
             pdf_bytes=pdf_bytes,
+            quotation_for=quotation_for,
         )
