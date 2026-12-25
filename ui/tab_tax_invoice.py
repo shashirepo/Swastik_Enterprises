@@ -158,6 +158,15 @@ def _build_invoice_summary(
 
 # ────────────────────────────────────────────────────────────────────
 
+def _new_invoice_no() -> None:
+    """Generate a fresh invoice number and update widget state."""
+    new_no = gen_invoice_no()
+    while new_no == st.session_state.get("inv_no_input"):
+        new_no = gen_invoice_no()
+    st.session_state.inv_no = new_no
+    st.session_state.inv_no_input = new_no
+
+
 def render_tab_tax_invoice() -> None:
     """Render the Tax Invoice tab."""
 
@@ -184,18 +193,24 @@ def render_tab_tax_invoice() -> None:
 
         # ── Invoice Details ───────────────────────────────────────────────────
         st.markdown('<div class="section-card"><div class="section-title">🧾 Invoice Details</div>', unsafe_allow_html=True)
+        if "inv_no_input" not in st.session_state:
+            st.session_state.inv_no_input = st.session_state.inv_no
         col_no, col_date, col_btn = st.columns([2.5, 2, 0.8])
         with col_no:
-            inv_no = st.text_input("Invoice Number *", value=st.session_state.inv_no, key="inv_no_input")
+            inv_no = st.text_input("Invoice Number *", key="inv_no_input")
+            st.session_state.inv_no = inv_no
         with col_date:
             inv_date     = st.date_input("Invoice Date *", value=datetime.date.today(), key="inv_date")
             inv_date_str = inv_date.strftime("%d-%m-%Y")
         with col_btn:
             st.write(""); st.write("")
-            if st.button("↻ New", use_container_width=True, key="inv_new_btn", help="Generate new invoice number"):
-                st.session_state.inv_no = gen_invoice_no()
-                st.session_state.pop("inv_no_input", None)
-                st.rerun()
+            st.button(
+                "↻ New",
+                use_container_width=True,
+                key="inv_new_btn",
+                help="Generate new invoice number",
+                on_click=_new_invoice_no,
+            )
         st.markdown("</div>", unsafe_allow_html=True)
 
         # ── Line Items ───────────────────────────────────────────────────────────

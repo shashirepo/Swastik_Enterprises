@@ -166,6 +166,15 @@ def _build_summary_card(
 
 # ─────────────────────────────────────────────────────────────────────────────
 
+def _new_order_no() -> None:
+    """Generate a fresh order number and update widget state."""
+    new_no = gen_order_no()
+    while new_no == st.session_state.get("so_orderno"):
+        new_no = gen_order_no()
+    st.session_state.order_no = new_no
+    st.session_state.so_orderno = new_no
+
+
 def render_tab_sales_order() -> None:
     """Render the Sales Order / Quotation tab."""
 
@@ -187,18 +196,24 @@ def render_tab_sales_order() -> None:
 
         # ── Order Details ─────────────────────────────────────────────────────
         st.markdown('<div class="section-card"><div class="section-title">📋 Order Details</div>', unsafe_allow_html=True)
+        if "so_orderno" not in st.session_state:
+            st.session_state.so_orderno = st.session_state.order_no
         col_no, col_date, col_btn = st.columns([2.5, 2, 0.8])
         with col_no:
-            order_no = st.text_input("Order Number *", value=st.session_state.order_no, key="so_orderno")
+            order_no = st.text_input("Order Number *", key="so_orderno")
+            st.session_state.order_no = order_no
         with col_date:
             order_date     = st.date_input("Order Date *", value=datetime.date.today(), key="so_date")
             order_date_str = order_date.strftime("%d-%m-%Y")
         with col_btn:
             st.write(""); st.write("")
-            if st.button("↻ New", use_container_width=True, key="so_new_btn", help="Generate new order number"):
-                st.session_state.order_no = gen_order_no()
-                st.session_state.pop("so_orderno", None)
-                st.rerun()
+            st.button(
+                "↻ New",
+                use_container_width=True,
+                key="so_new_btn",
+                help="Generate new order number",
+                on_click=_new_order_no,
+            )
         quotation_for = st.text_input(
             "Quotation For",
             placeholder="e.g. 5kW On-Grid Solar System",
