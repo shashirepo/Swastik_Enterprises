@@ -119,8 +119,8 @@ def build_pdf(
         Spacer(1, 1 * mm),
     ]
 
-    # ── Items table (9 cols) ──────────────────────────────────────────────────
-    cw = [W * .04, W * .27, W * .09, W * .09, W * .06, W * .06, W * .06, W * .11, W * .12]
+    # ── Items table (9 cols, total width = W) ─────────────────────────────────
+    cw = [W * .04, W * .33, W * .10, W * .10, W * .06, W * .06, W * .07, W * .11, W * .13]
 
     hdr_row = [
         Paragraph("S.N.",                 hdr_s),
