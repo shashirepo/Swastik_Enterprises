@@ -19,7 +19,7 @@ from config import (
     COMPANY_ADDR1, COMPANY_EMAIL, COMPANY_GSTIN, COMPANY_NAME,
     COMPANY_TEL, LOGO_PATH, TERMS,
 )
-from utils import calc_gst_groups_nonzero, img_to_rl, num_to_words
+from utils import calc_gst_groups_nonzero, format_address, img_to_rl, num_to_words
 
 
 def build_pdf(
@@ -85,7 +85,7 @@ def build_pdf(
     story += [ht, Spacer(1, 5)]
 
     # ── Party / Order box ─────────────────────────────────────────────────────
-    pp = f"<b>Party Details :</b><br/>{party_name}<br/>{party_city}"
+    pp = f"<b>Party Details :</b><br/>{party_name}<br/>{format_address(party_city)}"
     op = f"<b>Order No. :</b> {order_no}<br/><b>Dated :</b> {order_date}"
     pt = Table([[Paragraph(pp, lft_s), Paragraph(op, lft_s)]], colWidths=[W * .55, W * .45])
     pt.setStyle(TableStyle([
@@ -277,10 +277,10 @@ def build_pdf(
 
     if qr_bytes:
         try:
-            qr_img    = img_to_rl(qr_bytes, 22, 22)
+            qr_img    = img_to_rl(qr_bytes, 32, 32)
             bank_cell = Table(
                 [[qr_img, [bank_title, Spacer(1, 2), bank_info]]],
-                colWidths=[24 * mm, BANK_W - 28 * mm],
+                colWidths=[34 * mm, BANK_W - 38 * mm],
             )
             bank_cell.setStyle(TableStyle([
                 ("VALIGN",       (0, 0), (-1, -1), "TOP"),

@@ -18,7 +18,7 @@ from config import (
     COMPANY_ADDR1, COMPANY_EMAIL, COMPANY_GSTIN, COMPANY_NAME,
     COMPANY_TEL, LOGO_PATH, TERMS,
 )
-from utils import calc_gst_groups_nonzero, img_to_rl, num_to_words
+from utils import calc_gst_groups_nonzero, format_address, img_to_rl, num_to_words
 
 
 def build_tax_invoice_pdf(
@@ -100,7 +100,7 @@ def build_tax_invoice_pdf(
     # ── Buyer + Invoice details ────────────────────────────────────────────────
     buyer_gstin_line = f"<b>GSTIN :</b> {party_gstin}" if party_gstin.strip() else ""
     pos_line         = f"<b>Place of Supply :</b> {place_of_supply}" if place_of_supply.strip() else ""
-    buyer_lines      = ["<b>Bill To :</b>", party_name, party_city]
+    buyer_lines      = ["<b>Bill To :</b>", party_name, format_address(party_city)]
     if buyer_gstin_line: buyer_lines.append(buyer_gstin_line)
     if pos_line:         buyer_lines.append(pos_line)
 
@@ -293,10 +293,10 @@ def build_tax_invoice_pdf(
 
     if qr_bytes:
         try:
-            qr_img    = img_to_rl(qr_bytes, 22, 22)
+            qr_img    = img_to_rl(qr_bytes, 32, 32)
             bank_cell = Table(
                 [[qr_img, [bank_title, Spacer(1, 2), bank_info]]],
-                colWidths=[24 * mm, BANK_W - 28 * mm],
+                colWidths=[34 * mm, BANK_W - 38 * mm],
             )
             bank_cell.setStyle(TableStyle([
                 ("VALIGN",       (0, 0), (-1, -1), "TOP"),

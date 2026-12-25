@@ -13,11 +13,19 @@ from reportlab.platypus import Image as RLImage
 # ── Number generators ─────────────────────────────────────────────────────────
 
 def gen_order_no() -> str:
-    return "SW" + "".join(random.choices(string.digits, k=3))
+    return "SW-" + "".join(random.choices(string.digits, k=3))
 
 
 def gen_invoice_no() -> str:
-    return "SWTK" + "".join(random.choices(string.digits, k=4))
+    return "SWTK-" + "".join(random.choices(string.digits, k=4))
+
+
+def format_address(addr: str) -> str:
+    """Prefix address with 'Add- ' unless empty or already prefixed."""
+    s = addr.strip()
+    if not s or s.lower().startswith("add-"):
+        return s
+    return f"Add- {s}"
 
 
 # ── Amount in words ───────────────────────────────────────────────────────────
