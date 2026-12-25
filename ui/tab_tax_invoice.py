@@ -8,7 +8,7 @@ import uuid
 
 import streamlit as st
 
-from config import COMMON_UNITS, GST_OPTIONS, QR_PATH, SAMPLE_ITEMS, SIG_PATH
+from config import COMMON_UNITS, GST_OPTIONS, QR_PATH, SAMPLE_ITEMS
 from pdf.tax_invoice_pdf import build_tax_invoice_pdf
 from ui.styles import BANK_CARD_HTML, ITEMS_HEADER_INV
 from utils import calc_gst_groups_nonzero, gen_invoice_no, num_to_words
@@ -279,17 +279,10 @@ def render_tab_tax_invoice() -> None:
 
         # ── Bank & Assets ─────────────────────────────────────────────────────
         st.markdown('<div class="section-card"><div class="section-title">🏦 Bank & Document Assets</div>', unsafe_allow_html=True)
-        iq, is_ = st.columns(2)
-        with iq:
-            if st.session_state.qr_bytes:
-                st.image(st.session_state.qr_bytes, caption=f"✅ QR Code  ({QR_PATH})", width=96)
-            else:
-                st.info(f"Place `{QR_PATH}` next to main.py")
-        with is_:
-            if st.session_state.sig_bytes:
-                st.image(st.session_state.sig_bytes, caption=f"✅ Signature  ({SIG_PATH})", width=120)
-            else:
-                st.info(f"Place `{SIG_PATH}` next to main.py")
+        if st.session_state.qr_bytes:
+            st.image(st.session_state.qr_bytes, caption=f"✅ QR Code  ({QR_PATH})", width=96)
+        else:
+            st.info(f"Place `{QR_PATH}` next to main.py")
         st.markdown(BANK_CARD_HTML, unsafe_allow_html=True)
         st.markdown("</div>", unsafe_allow_html=True)
 
@@ -334,7 +327,7 @@ def render_tab_tax_invoice() -> None:
                 inv_party_gstin.strip(), inv_pos.strip(),
                 inv_no.strip(), inv_date_str, inv_valid,
                 qr_bytes=st.session_state.qr_bytes,
-                sig_bytes=st.session_state.sig_bytes,
+                sig_bytes=None,
             )
 
         _build_invoice_summary(
